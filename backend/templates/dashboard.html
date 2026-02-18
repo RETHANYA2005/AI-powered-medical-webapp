@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Health Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src='https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@2.1.4/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:'Inter',sans-serif;
+}
+.dashboard {
+  height: 100vh;        /* full screen height */
+  overflow-y: auto;     /* vertical scroll */
+  overflow-x: hidden;
+  padding-bottom: 40px; /* space at bottom */
+}
+
+
+/* BODY BACKGROUND */
+body{
+  height:100vh;
+  background:linear-gradient(135deg,#22c1c3,#4f7cff);
+  display:flex;
+  flex-direction:column;
+  padding-top: 64px; /* Account for fixed topbar */
+}
+
+/* TOPBAR */
+.topbar{
+  height:64px;
+  background:linear-gradient(90deg,#2f7cf6,#6a5cff);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.2);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.icons a,.icons span{
+  color:white;
+  margin-left:12px;
+  font-size:18px;
+  text-decoration:none;
+}
+
+/* MAIN CENTER */
+.main{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* CHAT CARD */
+.chat-card{
+  width:100%;
+  max-width:1000px;
+  height:90vh;
+  min-height:500px;
+  background:white;
+  border-radius:20px;
+  box-shadow:0 20px 45px rgba(0,0,0,0.25);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  transition:0.3s;
+}
+
+@media (max-width: 768px) {
+  .chat-card {
+    width:92%;
+    height:85vh;
+  }
+}
+.cards-grid {
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.chat-card:hover{
+  transform:translateY(-3px);
+}
+
+/* CHAT AREA */
+#chat{
+  flex:1;
+  padding:16px;
+  overflow-y:auto;
+  background:#f7f9fc;
+  display:flex;
+  flex-direction:column;
+}
+#chat {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+
+/* WELCOME TEXT */
+.welcome{
+  margin:auto;
+  color:#929292;
+  font-size: 25px;
+}
+
+/* MESSAGE BUBBLES */
+.msg{
+  padding:10px 14px;
+  border-radius:14px;
+  margin-bottom:10px;
+  max-width:75%;
+  font-size:14px;
+}
+
+.user{
+  background:#d9e6ff;
+  align-self:flex-end;
+}
+
+.ai{
+  background:#6a5cff;
+  color:white;
+  align-self:flex-start;
+}
+
+/* INPUT BAR */
+.input-area{
+  display:flex;
+  gap:8px;
+  padding:12px;
+  border-top:1px solid #eee;
+  background:white;
+}
+
+/* TEXT INPUT */
+input[type=text]{
+  flex:1;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+
+/* HIDE DEFAULT FILE */
+input[type=file]{
+  display:none;
+}
+
+/* FILE ICON */
+.file-label{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:18px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.15);
+  transition:0.2s;
+}
+
+.file-label:hover{
+  background:#e8fff3;
+  transform:scale(1.05);
+}
+
+/* BUTTONS */
+button{
+  border:none;
+  border-radius:10px;
+  padding:8px 12px;
+  cursor:pointer;
+  color:white;
+  font-size:14px;
+  transition:0.2s;
+}
+
+.voice-btn{
+  background:#28c76f;
+}
+
+.voice-btn:hover{
+  background:#20b862;
+}
+
+.send-btn{
+  background:#6a5cff;
+}
+
+.send-btn:hover{
+  background:#5848e5;
+}
+
+.download-btn{
+  background:#10b981;
+  color:white;
+  padding:8px 12px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  font-size:14px;
+  transition:0.2s;
+}
+
+.download-btn:hover{
+  background:#059669;
+}
+
+.stop-btn{
+  background:#ef4444;
+  color:white;
+  padding:8px 12px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  font-size:14px;
+  transition:0.2s;
+}
+
+.stop-btn:hover{
+  background:#dc2626;
+}
+
+/* MODAL */
+.modal{
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:white;
+  padding:20px;
+  border-radius:14px;
+  width:350px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+}
+
+/* UPLOAD ACKNOWLEDGEMENT */
+.upload-ack{
+  background:#e8f5e8;
+  color:#2e7d32;
+  padding:8px 12px;
+  border-radius:8px;
+  margin-bottom:10px;
+  font-size:14px;
+  font-weight:500;
+}
+
+/* FILE CARD */
+.file-card{
+  display:flex;
+  align-items:center;
+  background:#f8f9fa;
+  border:1px solid #e9ecef;
+  border-radius:8px;
+  padding:10px;
+  margin-bottom:10px;
+  gap:10px;
+}
+
+.file-info{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:1;
+}
+
+.file-preview{
+  width:40px;
+  height:40px;
+  border-radius:4px;
+  object-fit:cover;
+  background:#e9ecef;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+}
+
+.file-details{
+  flex:1;
+}
+
+.file-name{
+  font-weight:500;
+  font-size:14px;
+  color:#333;
+  margin-bottom:2px;
+}
+
+.file-size{
+  font-size:12px;
+  color:#666;
+}
+
+.remove-btn{
+  background:#dc3545;
+  color:white;
+  border:none;
+  border-radius:4px;
+  padding:4px 8px;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.remove-btn:hover{
+  background:#c82333;
+}
+
+/* LOADING INDICATOR */
+.loading{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#666;
+  font-size:14px;
+  margin-bottom:10px;
+}
+
+.spinner{
+  width:16px;
+  height:16px;
+  border:2px solid #f3f3f3;
+  border-top:2px solid #6a5cff;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  0%{transform:rotate(0deg);}
+  100%{transform:rotate(360deg);}
+}
+
+.center-text{
+  font-size:14px;
+  opacity:0.9;
+}
+
+.icons{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.icons a,.icons span{
+  font-size:18px;
+  text-decoration:none;
+  transition:0.2s;
+}
+
+.icons a:hover,.icons span:hover{
+  transform:scale(1.15);
+  opacity:0.85;
+}
+.upload-status {
+  margin-top: 8px;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+#filePreview img {
+  width: 120px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+.modal-content {
+  max-height: 80vh;
+  overflow-y: auto;
+  border-radius: 12px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.close-btn {
+  background: red;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <h2>AI Health Assistant</h2>
+  <div class="center-text"><h2>Welcome {{username}}</h2></div>
+
+  <div class="icons">
+    <a href="http://127.0.0.1:5000/health-tips">💡</a>
+    <a href="http://127.0.0.1:5000/daily-tracker">📊</a>
+    <a href="http://127.0.0.1:5000/meal-planner">🍽️</a>
+    <a href="http://127.0.0.1:5000/workout-planner">🏋️</a>
+    <a href="http://127.0.0.1:5000/medication-reminder">💊</a>
+    <span onclick="openHistory()">🕘</span>
+    <a href="http://127.0.0.1:5000/profile">👤</a>
+    <a href="http://127.0.0.1:5000/settings">⚙️</a>
+    
+    <a href="http://127.0.0.1:5000/logout">Logout</a>
+  </div>
+</div>
+
+
+<!-- MAIN -->
+<div class="main">
+  <div class="chat-card">
+
+    <div id="chat">
+      <div class="welcome">How can I assist you today?</div>
+    </div>
+
+    <div class="input-area">
+      <input id="text" type="text" placeholder="Describe symptoms...">
+
+      <input type="file" id="img" accept="image/*,application/pdf">
+      <label for="img" class="file-label">📎</label>
+    <div id="uploadStatus" class="upload-status"></div>
+      <div id="filePreview"></div>
+      <button class="download-btn" onclick="downloadChat()">Download Chat PDF</button>
+
+
+      <button class="voice-btn" onclick="voice()">🎤</button>
+      <button class="stop-btn" onclick="stopSpeech()">Stop Voice</button>
+
+      <button class="send-btn" onclick="send()">Send</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="historyModal" class="modal">
+  <div class="modal-content">
+
+    <div class="modal-header">
+      <h3>Chat History</h3>
+      <button onclick="closeHistory()" class="close-btn">✖</button>
+    </div>
+
+    <div id="historyBox"></div>
+
+  </div>
+</div>
+
+
+<script>
+const chat = document.getElementById("chat");
+const text = document.getElementById("text");
+const historyModal = document.getElementById("historyModal");
+const historyBox = document.getElementById("historyBox");
+
+window.onload = function() {
+    loadHistory();
+    loadProfile();
+    loadSettings();
+};
+
+async function send(){
+
+ if(!text.value.trim() && !document.getElementById('img').files[0]) return;
+
+ const welcome = document.querySelector('.welcome');
+ if (welcome) welcome.remove();
+
+ let extractedText = '';
+ let fileUploaded = false;
+
+ // FILE UPLOAD
+ const fileInput = document.getElementById('img');
+ if (fileInput.files[0]) {
+  const file = fileInput.files[0];
+  fileUploaded = true;
+
+  chat.innerHTML += `<div class='upload-ack'>File uploaded successfully: ${file.name}</div>`;
+
+  const fileSize = (file.size / 1024).toFixed(1) + ' KB';
+  let previewHtml = '';
+
+  if (file.type.startsWith('image/')) {
+   const reader = new FileReader();
+   reader.onload = function(e) {
+    const preview = document.createElement('img');
+    preview.src = e.target.result;
+    preview.className = 'file-preview';
+    const icon = document.querySelector('.file-preview');
+    if(icon) icon.replaceWith(preview);
+   };
+   reader.readAsDataURL(file);
+   previewHtml = '<div class="file-preview">📷</div>';
+  } else {
+   previewHtml = '<div class="file-preview">📄</div>';
+  }
+
+  chat.innerHTML += `
+   <div class='file-card'>
+    <div class='file-info'>
+     ${previewHtml}
+     <div class='file-details'>
+      <div class='file-name'>${file.name}</div>
+      <div class='file-size'>${fileSize}</div>
+     </div>
+    </div>
+    <button class='remove-btn' onclick='removeFile()'>Remove</button>
+   </div>
+  `;
+
+  chat.innerHTML += `<div class='loading' id='loading'><div class='spinner'></div>Processing file...</div>`;
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+   if (file.type === 'application/pdf') {
+    extractedText = await extractTextFromPDF(file);
+   } else if (file.type.startsWith('image/')) {
+    extractedText = await extractTextFromImage(file);
+   }
+  } catch (error) {
+   extractedText = 'Error extracting file text.';
+  }
+
+  const loading = document.getElementById('loading');
+  if (loading) loading.remove();
+ }
+
+ // MESSAGE BUILD
+ const profileData = window.userProfile || {};
+ let messageWithProfile = text.value;
+
+ if (extractedText) {
+  messageWithProfile += `\n\nExtracted from uploaded file:\n${extractedText}`;
+ }
+
+ messageWithProfile += `\n\nProfile Data: ${JSON.stringify(profileData)}`;
+
+ const formData = new FormData();
+ formData.append('text', messageWithProfile);
+ formData.append('lang', window.userSettings.language || 'en');
+
+ if (fileInput.files[0]) {
+  formData.append('file', fileInput.files[0]);
+ }
+
+ fetch("/analyze",{
+  method:"POST",
+  body:formData
+ })
+ .then(r=>r.json())
+ .then(d=>{
+   chat.innerHTML += `<div class='msg user'>${text.value || 'Uploaded file'}</div>`;
+
+   let aiReply = fileUploaded 
+     ? `Based on uploaded content:\n\n${formatResponse(d.reply)}`
+     : formatResponse(d.reply);
+
+   chat.innerHTML += `<div class='msg ai'>${aiReply}</div>`;
+
+   speak(d.reply);
+
+   text.value="";
+   fileInput.value="";
+   chat.scrollTop = chat.scrollHeight;
+ });
+}
+
+function formatResponse(reply){
+ if (!reply.includes('•') && reply.length > 100){
+  return reply.split('. ').map(s => `• ${s.trim()}`).join('\n');
+ }
+ return reply;
+}
+
+async function extractTextFromPDF(file){
+ const buffer = await file.arrayBuffer();
+ const pdf = await pdfjsLib.getDocument({data: buffer}).promise;
+ let text='';
+ for(let i=1;i<=pdf.numPages;i++){
+  const page = await pdf.getPage(i);
+  const content = await page.getTextContent();
+  text += content.items.map(item=>item.str).join(' ');
+ }
+ return text;
+}
+
+async function extractTextFromImage(file){
+ const { data:{ text } } = await Tesseract.recognize(file,'eng');
+ return text;
+}
+
+function removeFile(){
+ document.getElementById('img').value='';
+ document.querySelectorAll('.file-card').forEach(c=>c.remove());
+}
+
+function voice(){
+ const r = new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+ r.lang='en-US';
+ r.onresult=e=> text.value=e.results[0][0].transcript;
+ r.start();
+}
+
+function speak(msg){
+ speechSynthesis.speak(new SpeechSynthesisUtterance(msg));
+}
+
+function stopSpeech(){
+ speechSynthesis.cancel();
+}
+
+function downloadChat() {
+  fetch("/history")
+  .then(r=>r.json())
+  .then(historyData=>{
+    let fullHistoryHtml = `
+      <div style="font-family: Arial, sans-serif; padding: 20px;">
+        <h1 style="color: #6a5cff; text-align: center;">AI Health Assistant - Full Chat History</h1>
+        <h2 style="color: #333; margin-bottom: 20px;">User: {{username}}</h2>
+    `;
+
+    if (historyData.length === 0) {
+      fullHistoryHtml += `<p style="color: #666; font-style: italic;">No chat history available.</p>`;
+    } else {
+      historyData.forEach((item, index) => {
+        fullHistoryHtml += `
+          <div style="margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+            <div style="background: #d9e6ff; padding: 10px; border-radius: 10px; margin-bottom: 10px; max-width: 75%;">
+              <strong>You:</strong> ${item.message}
+            </div>
+            <div style="background: #6a5cff; color: white; padding: 10px; border-radius: 10px; max-width: 75%;">
+              <strong>AI:</strong> ${item.reply}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    fullHistoryHtml += `</div>`;
+
+    const opt = {
+      margin:       10,
+      filename:     'full-chat-history.pdf',
+      image:        { type: 'jpeg', quality: 1 },
+      html2canvas:  { scale: 2, scrollY: 0 },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(fullHistoryHtml).save();
+  });
+}
+
+function openHistory(){ historyModal.style.display="block"; }
+function closeHistory(){ historyModal.style.display="none"; }
+
+function loadHistory(){
+ fetch("/history")
+ .then(r=>r.json())
+ .then(d=>{
+  historyBox.innerHTML="";
+  d.forEach(x=>{
+    historyBox.innerHTML += `<p><b>You:</b> ${x.message}<br><b>AI:</b> ${x.reply}</p>`;
+  });
+ });
+}
+
+function loadProfile(){
+ fetch("/api/profile")
+ .then(r=>r.json())
+ .then(d=>{
+  window.userProfile = d;
+ });
+}
+
+function loadSettings(){
+ window.userSettings = JSON.parse(localStorage.getItem('userSettings')) || {};
+}
+</script>
+
+
+</body>
+</html>

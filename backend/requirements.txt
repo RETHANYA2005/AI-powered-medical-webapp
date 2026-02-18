@@ -1,0 +1,12 @@
+flask
+flask-cors
+groq
+sentence-transformers
+faiss-cpu
+reportlab
+PyPDF2
+werkzeug
+pytesseract
+pillow
+gunicorn
+openai

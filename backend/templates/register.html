@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register | AI Health Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+}
+
+/* CARD */
+.card{
+  width:95%;
+  max-width:400px;
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(12px);
+  padding:30px;
+  border-radius:16px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.25);
+  animation:fade 0.6s ease;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+h2{
+  text-align:center;
+  color:#4f46e5;
+  margin-bottom:20px;
+}
+
+/* LANGUAGE SELECT */
+.lang-box{
+  margin-bottom:12px;
+}
+
+.lang-box select{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+/* INPUT BOX */
+.input-box{
+  display:flex;
+  align-items:center;
+  margin:12px 0;
+  border:1px solid #ccc;
+  border-radius:10px;
+  overflow:hidden;
+  background:white;
+}
+
+.input-box span{
+  padding:12px;
+  background:#eef2ff;
+  font-size:18px;
+}
+
+.input-box input{
+  width:100%;
+  padding:12px;
+  border:none;
+  outline:none;
+  font-size:14px;
+}
+
+.toggle{
+  cursor:pointer;
+  padding:12px;
+  background:#eef2ff;
+}
+
+/* PASSWORD STRENGTH */
+.strength{
+  height:6px;
+  background:#ddd;
+  border-radius:5px;
+  margin-top:5px;
+}
+
+.strength div{
+  height:100%;
+  width:0%;
+  border-radius:5px;
+  transition:0.3s;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:12px;
+  margin-top:18px;
+  border:none;
+  border-radius:10px;
+  background:#4f46e5;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#4338ca;
+}
+
+/* MESSAGE */
+#msg{
+  text-align:center;
+  margin-top:10px;
+  font-weight:600;
+}
+
+/* LINK */
+.link{
+  text-align:center;
+  margin-top:12px;
+}
+
+.link a{
+  text-decoration:none;
+  color:#4f46e5;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2 id="title">Create Account</h2>
+
+<div class="lang-box">
+<select id="lang" onchange="switchLang()">
+<option value="en">English</option>
+<option value="ta">தமிழ்</option>
+</select>
+</div>
+
+<div class="input-box">
+<span>👤</span>
+<input id="name" placeholder="Full Name">
+</div>
+
+<div class="input-box">
+<span>🆔</span>
+<input id="u" placeholder="Username">
+</div>
+
+<div class="input-box">
+<span>🔒</span>
+<input id="p" type="password" placeholder="Password" onkeyup="checkStrength()">
+<span class="toggle" onclick="togglePass()">👁</span>
+</div>
+
+<div class="strength"><div id="bar"></div></div>
+
+<button onclick="register()" id="btn">Register</button>
+
+<p id="msg"></p>
+
+<div class="link">
+Already have an account? <a href="/login">Login</a>
+</div>
+</div>
+
+<script>
+/* SAFE REFERENCES */
+const titleEl = document.getElementById("title");
+const nameEl = document.getElementById("name");
+const uEl = document.getElementById("u");
+const pEl = document.getElementById("p");
+const btnEl = document.getElementById("btn");
+const msgEl = document.getElementById("msg");
+const langEl = document.getElementById("lang");
+const bar = document.getElementById("bar");
+
+/* LANGUAGE SWITCH */
+function switchLang(){
+ if(langEl.value=="ta"){
+  titleEl.innerText="கணக்கு உருவாக்கவும்";
+  nameEl.placeholder="முழு பெயர்";
+  uEl.placeholder="பயனர் பெயர்";
+  pEl.placeholder="கடவுச்சொல்";
+  btnEl.innerText="பதிவு";
+ }else{
+  titleEl.innerText="Create Account";
+  nameEl.placeholder="Full Name";
+  uEl.placeholder="Username";
+  pEl.placeholder="Password";
+  btnEl.innerText="Register";
+ }
+}
+
+/* TOGGLE PASSWORD */
+function togglePass(){
+ pEl.type = pEl.type==="password"?"text":"password";
+}
+
+/* PASSWORD STRENGTH */
+function checkStrength(){
+ let v = pEl.value;
+ let s = 0;
+
+ if(v.length>=8) s++;
+ if(/[A-Z]/.test(v)) s++;
+ if(/[0-9]/.test(v)) s++;
+ if(/[^A-Za-z0-9]/.test(v)) s++;
+
+ if(s==1){ bar.style.width="25%"; bar.style.background="red"; }
+ if(s==2){ bar.style.width="50%"; bar.style.background="orange"; }
+ if(s==3){ bar.style.width="75%"; bar.style.background="yellowgreen"; }
+ if(s==4){ bar.style.width="100%"; bar.style.background="green"; }
+}
+
+/* REGISTER */
+function register(){
+ if(!uEl.value || !pEl.value){
+   msgEl.style.color="red";
+   msgEl.innerText="Username & Password required!";
+   return;
+ }
+
+ fetch("/register",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+    username:uEl.value,
+    password:pEl.value,
+    full_name:nameEl.value
+  })
+ })
+ .then(r=>r.json())
+ .then(d=>{
+   if(d.status==="success"){
+     msgEl.style.color="green";
+     msgEl.innerText="Registered Successfully!";
+     setTimeout(()=>location="/login",800);
+   }else{
+     msgEl.style.color="red";
+     msgEl.innerText="User already exists!";
+   }
+ });
+}
+</script>
+
+</body>
+</html>

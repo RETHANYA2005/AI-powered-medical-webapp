@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Health Tracker - AI Health Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* TOPBAR */
+        .topbar{
+          height:64px;
+          background:linear-gradient(90deg,#2f7cf6,#6a5cff);
+          color:white;
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:0 24px;
+          box-shadow:0 2px 10px rgba(0,0,0,0.2);
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+        }
+
+        .icons a,.icons span{
+          color:white;
+          margin-left:12px;
+          font-size:18px;
+          text-decoration:none;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-top: 84px; /* Account for fixed topbar */
+        }
+
+        .tracker-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 700px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #4f46e5;
+            margin-bottom: 30px;
+        }
+
+        .tracker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tracker-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tracker-item:hover {
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .tracker-item.completed {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .tracker-item h3 {
+            margin: 0 0 10px 0;
+            color: #374151;
+            font-size: 16px;
+        }
+
+        .tracker-item .icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .tracker-item .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .tracker-item .unit {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .log-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .log-section h3 {
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .log-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .log-form input, .log-form select {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+
+        .log-form button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #4f46e5;
+            color: white;
+            cursor: pointer;
+        }
+
+        .log-form button:hover {
+            background: #4338ca;
+        }
+
+        .log-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            background: #f9fafb;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 3px solid #4f46e5;
+        }
+
+        .back-btn {
+            background: #e5e7eb;
+            color: #333;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+    <div class="tracker-container">
+        <h2>Daily Health Tracker</h2>
+
+        <div class="tracker-grid">
+            <div class="tracker-item" onclick="logActivity('water')">
+                <div class="icon">💧</div>
+                <h3>Water Intake</h3>
+                <div class="value" id="waterValue">0</div>
+                <div class="unit">glasses</div>
+            </div>
+
+            <div class="tracker-item" onclick="logActivity('exercise')">
+                <div class="icon">🏃‍♂️</div>
+                <h3>Exercise</h3>
+                <div class="value" id="exerciseValue">0</div>
+                <div class="unit">minutes</div>
+            </div>
+
+            <div class="tracker-item" onclick="logActivity('sleep')">
+                <div class="icon">😴</div>
+                <h3>Sleep</h3>
+                <div class="value" id="sleepValue">0</div>
+                <div class="unit">hours</div>
+            </div>
+
+            <div class="tracker-item" onclick="logActivity('steps')">
+                <div class="icon">👣</div>
+                <h3>Steps</h3>
+                <div class="value" id="stepsValue">0</div>
+                <div class="unit">steps</div>
+            </div>
+
+            <div class="tracker-item" onclick="logActivity('fruits')">
+                <div class="icon">🍎</div>
+                <h3>Fruits/Veggies</h3>
+                <div class="value" id="fruitsValue">0</div>
+                <div class="unit">servings</div>
+            </div>
+
+            <div class="tracker-item" onclick="logActivity('mood')">
+                <div class="icon">😊</div>
+                <h3>Mood</h3>
+                <div class="value" id="moodValue">Neutral</div>
+                <div class="unit">today</div>
+            </div>
+
+            <div class="tracker-item" onclick="calculateBMI()">
+                <div class="icon">⚖️</div>
+                <h3>BMI Calculator</h3>
+                <div class="value" id="bmiValue">--</div>
+                <div class="unit">BMI</div>
+            </div>
+        </div>
+
+        <div class="log-section">
+            <h3>Log Activity</h3>
+            <div class="log-form">
+                <select id="activityType">
+                    <option value="water">Water (glasses)</option>
+                    <option value="exercise">Exercise (minutes)</option>
+                    <option value="sleep">Sleep (hours)</option>
+                    <option value="steps">Steps</option>
+                    <option value="fruits">Fruits/Veggies (servings)</option>
+                    <option value="mood">Mood</option>
+                </select>
+                <input type="number" id="activityValue" placeholder="Value">
+                <button onclick="addLogEntry(document.getElementById('activityType').value, document.getElementById('activityValue').value)">Add</button>
+            </div>
+
+            <div class="log-list" id="logList">
+                <!-- Log entries will be added here -->
+            </div>
+        </div>
+
+        <a href="http://127.0.0.1:5000/dashboard" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        let dailyLog = JSON.parse(localStorage.getItem('dailyLog') || '{}');
+        let today = new Date().toDateString();
+
+        if (!dailyLog[today]) {
+            dailyLog[today] = {
+                water: 0,
+                exercise: 0,
+                sleep: 0,
+                steps: 0,
+                fruits: 0,
+                mood: 'Neutral',
+                entries: []
+            };
+        }
+
+        function updateDisplay() {
+            document.getElementById('waterValue').textContent = dailyLog[today].water;
+            document.getElementById('exerciseValue').textContent = dailyLog[today].exercise;
+            document.getElementById('sleepValue').textContent = dailyLog[today].sleep;
+            document.getElementById('stepsValue').textContent = dailyLog[today].steps;
+            document.getElementById('fruitsValue').textContent = dailyLog[today].fruits;
+            document.getElementById('moodValue').textContent = dailyLog[today].mood;
+
+            updateLogList();
+        }
+
+        function logActivity(type) {
+            let value;
+            if (type === 'mood') {
+                value = prompt('How are you feeling today? (Happy, Good, Neutral, Tired, Stressed)');
+                if (value) {
+                    dailyLog[today][type] = value;
+                    addLogEntry(type, value);
+                }
+            } else {
+                value = prompt(`Enter ${type} value:`);
+                if (value && !isNaN(value)) {
+                    dailyLog[today][type] = parseFloat(value);
+                    addLogEntry(type, value);
+                }
+            }
+            localStorage.setItem('dailyLog', JSON.stringify(dailyLog));
+            updateDisplay();
+        }
+
+        function addLogEntry(type, value) {
+            if (type && value) {
+                const entry = {
+                    type: type,
+                    value: value,
+                    time: new Date().toLocaleTimeString()
+                };
+                dailyLog[today].entries.push(entry);
+                localStorage.setItem('dailyLog', JSON.stringify(dailyLog));
+                updateLogList();
+            }
+        }
+
+        function updateLogList() {
+            const logList = document.getElementById('logList');
+            logList.innerHTML = '';
+
+            dailyLog[today].entries.forEach(entry => {
+                const entryDiv = document.createElement('div');
+                entryDiv.className = 'log-entry';
+                entryDiv.innerHTML = `<strong>${entry.type}:</strong> ${entry.value} <small>(${entry.time})</small>`;
+                logList.appendChild(entryDiv);
+            });
+        }
+
+        function calculateBMI() {
+            // Get user profile data from localStorage
+            const profile = JSON.parse(localStorage.getItem('userProfile')) || {};
+            let height = profile.height;
+            let weight = profile.weight;
+
+            if (!height || !weight) {
+                // Prompt for height and weight if not in profile
+                height = prompt('Enter your height in cm:');
+                weight = prompt('Enter your weight in kg:');
+                if (!height || !weight || isNaN(height) || isNaN(weight)) {
+                    alert('Please enter valid height and weight.');
+                    return;
+                }
+                // Save to profile
+                profile.height = height;
+                profile.weight = weight;
+                localStorage.setItem('userProfile', JSON.stringify(profile));
+            }
+
+            const heightM = parseFloat(height) / 100;
+            const weightKg = parseFloat(weight);
+            const bmi = (weightKg / (heightM * heightM)).toFixed(2);
+
+            let category = '';
+            let color = '';
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                color = '#3b82f6';
+            } else if (bmi < 25) {
+                category = 'Normal weight';
+                color = '#10b981';
+            } else if (bmi < 30) {
+                category = 'Overweight';
+                color = '#f59e0b';
+            } else {
+                category = 'Obese';
+                color = '#ef4444';
+            }
+
+            document.getElementById('bmiValue').textContent = bmi;
+            document.getElementById('bmiValue').style.color = color;
+
+            // Show category in a popup
+            alert(`Your BMI is ${bmi} (${category})`);
+
+            // Add to log
+            addLogEntry('BMI Calculation', `BMI: ${bmi} (${category})`);
+        }
+
+        // Load data on page load
+        window.onload = function() {
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>

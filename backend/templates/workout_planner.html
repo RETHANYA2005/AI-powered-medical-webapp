@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Workout Planner - AI Health Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* TOPBAR */
+        .topbar{
+          height:64px;
+          background:linear-gradient(90deg,#2f7cf6,#6a5cff);
+          color:white;
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:0 24px;
+          box-shadow:0 2px 10px rgba(0,0,0,0.2);
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+        }
+
+        .icons a,.icons span{
+          color:white;
+          margin-left:12px;
+          font-size:18px;
+          text-decoration:none;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-top: 84px; /* Account for fixed topbar */
+        }
+
+        .workout-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 900px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #4f46e5;
+            margin-bottom: 30px;
+        }
+
+        .goal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .goal-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .goal-card:hover {
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .goal-card.selected {
+            background: #e0e7ff;
+            border-color: #4f46e5;
+        }
+
+        .goal-card h3 {
+            margin: 0 0 10px 0;
+            color: #374151;
+            font-size: 18px;
+        }
+
+        .goal-card .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .goal-card .description {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            background: #4f46e5;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .generate-btn:hover {
+            background: #4338ca;
+        }
+
+        .workout-plan {
+            margin-top: 30px;
+        }
+
+        .workout-plan h3 {
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .day-plan {
+            background: #f9fafb;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .day-plan h4 {
+            margin: 0 0 10px 0;
+            color: #374151;
+        }
+
+        .exercise {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .exercise strong {
+            color: #4f46e5;
+        }
+
+        .back-btn {
+            background: #e5e7eb;
+            color: #333;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+    <div class="workout-container">
+        <h2>AI Workout Planner</h2>
+
+        <div class="goal-grid">
+            <div class="goal-card" onclick="selectGoal('weight_loss')">
+                <div class="icon">🏃‍♀️</div>
+                <h3>Weight Loss</h3>
+                <div class="description">Cardio-focused workouts to burn calories and improve endurance</div>
+            </div>
+
+            <div class="goal-card" onclick="selectGoal('muscle_gain')">
+                <div class="icon">💪</div>
+                <h3>Muscle Gain</h3>
+                <div class="description">Strength training to build muscle mass and increase power</div>
+            </div>
+
+            <div class="goal-card" onclick="selectGoal('general_fitness')">
+                <div class="icon">🏋️‍♂️</div>
+                <h3>General Fitness</h3>
+                <div class="description">Balanced workouts for overall health and wellness</div>
+            </div>
+
+            <div class="goal-card" onclick="selectGoal('flexibility')">
+                <div class="icon">🧘‍♀️</div>
+                <h3>Flexibility</h3>
+                <div class="description">Yoga and stretching routines for better mobility</div>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="generateWorkoutPlan()">Generate Weekly Workout Plan</button>
+
+        <div class="workout-plan" id="workoutPlan" style="display: none;">
+            <h3>Your Weekly Workout Plan</h3>
+            <div id="planContent">
+                <!-- Workout plan will be generated here -->
+            </div>
+        </div>
+
+        <a href="http://127.0.0.1:5000/dashboard" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        let selectedGoal = 'general_fitness';
+
+        function selectGoal(goal) {
+            selectedGoal = goal;
+            // Remove selected class from all cards
+            document.querySelectorAll('.goal-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            // Add selected class to clicked card
+            event.target.closest('.goal-card').classList.add('selected');
+        }
+
+        function generateWorkoutPlan() {
+            const workoutPlan = document.getElementById('workoutPlan');
+            const content = document.getElementById('planContent');
+
+            const plans = {
+                weight_loss: {
+                    monday: ["30 min brisk walking", "Jumping jacks - 3 sets of 20", "Burpees - 3 sets of 10", "Mountain climbers - 3 sets of 30 sec"],
+                    tuesday: ["20 min cycling", "High knees - 3 sets of 30 sec", "Squats - 3 sets of 15", "Plank - 3 sets of 45 sec"],
+                    wednesday: ["Rest or light yoga"],
+                    thursday: ["25 min jogging", "Lunges - 3 sets of 12 each leg", "Push-ups - 3 sets of 10", "Bicycle crunches - 3 sets of 20"],
+                    friday: ["30 min swimming or water aerobics", "Leg raises - 3 sets of 15", "Russian twists - 3 sets of 20"],
+                    saturday: ["45 min hiking or outdoor activity"],
+                    sunday: ["Rest and recovery"]
+                },
+                muscle_gain: {
+                    monday: ["Bench press - 4 sets of 8-10", "Bent-over rows - 4 sets of 8-10", "Shoulder press - 3 sets of 10", "Bicep curls - 3 sets of 12"],
+                    tuesday: ["Squats - 4 sets of 8-10", "Deadlifts - 4 sets of 6-8", "Leg press - 3 sets of 10", "Calf raises - 3 sets of 15"],
+                    wednesday: ["Rest or light cardio"],
+                    thursday: ["Pull-ups or lat pulldowns - 4 sets of 8-10", "Seated rows - 3 sets of 10", "Face pulls - 3 sets of 12", "Hammer curls - 3 sets of 12"],
+                    friday: ["Lunges - 3 sets of 10 each leg", "Leg curls - 3 sets of 12", "Step-ups - 3 sets of 10 each leg", "Tricep extensions - 3 sets of 12"],
+                    saturday: ["Chest flyes - 3 sets of 12", "Cable crossovers - 3 sets of 10", "Overhead press - 3 sets of 10"],
+                    sunday: ["Rest and recovery"]
+                },
+                general_fitness: {
+                    monday: ["20 min cardio", "Push-ups - 3 sets of 10", "Squats - 3 sets of 15", "Plank - 3 sets of 30 sec"],
+                    tuesday: ["Yoga flow - 30 min", "Stretching routine", "Deep breathing exercises"],
+                    wednesday: ["25 min brisk walking", "Bodyweight exercises", "Light resistance training"],
+                    thursday: ["Swimming or water sports - 30 min", "Core exercises - 15 min"],
+                    friday: ["Strength training - upper body", "Bench press - 3 sets of 10", "Rows - 3 sets of 10"],
+                    saturday: ["Outdoor activity - 45 min", "Sports or recreational exercise"],
+                    sunday: ["Rest and active recovery"]
+                },
+                flexibility: {
+                    monday: ["Sun salutation - 10 rounds", "Standing forward bend", "Warrior poses", "Child's pose"],
+                    tuesday: ["Hip opener sequence", "Pigeon pose", "Butterfly stretch", "Seated forward fold"],
+                    wednesday: ["Full body stretching", "Neck and shoulder rolls", "Spinal twists", "Cat-cow stretch"],
+                    thursday: ["Leg flexibility focus", "Hamstring stretches", "Quad stretches", "Calf stretches"],
+                    friday: ["Back and core flexibility", "Cobra pose", "Bridge pose", "Supine twists"],
+                    saturday: ["Gentle restorative yoga", "Supported child's pose", "Legs up the wall", "Savasana"],
+                    sunday: ["Rest and relaxation"]
+                }
+            };
+
+            const plan = plans[selectedGoal];
+            content.innerHTML = '';
+
+            Object.keys(plan).forEach(day => {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day-plan';
+                dayDiv.innerHTML = `<h4>${day.charAt(0).toUpperCase() + day.slice(1)}</h4>`;
+
+                plan[day].forEach(exercise => {
+                    const exerciseDiv = document.createElement('div');
+                    exerciseDiv.className = 'exercise';
+                    exerciseDiv.innerHTML = `<strong>${exercise}</strong>`;
+                    dayDiv.appendChild(exerciseDiv);
+                });
+
+                content.appendChild(dayDiv);
+            });
+
+            workoutPlan.style.display = 'block';
+            workoutPlan.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Default selection
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.goal-card').click();
+        });
+    </script>
+</body>
+</html>

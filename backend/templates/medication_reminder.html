@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Medication Reminder - AI Health Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* TOPBAR */
+        .topbar{
+          height:64px;
+          background:linear-gradient(90deg,#2f7cf6,#6a5cff);
+          color:white;
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:0 24px;
+          box-shadow:0 2px 10px rgba(0,0,0,0.2);
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+        }
+
+        .icons a,.icons span{
+          color:white;
+          margin-left:12px;
+          font-size:18px;
+          text-decoration:none;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-top: 84px; /* Account for fixed topbar */
+        }
+
+        .reminder-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #4f46e5;
+            margin-bottom: 30px;
+        }
+
+        .medication-list {
+            margin-bottom: 30px;
+        }
+
+        .medication-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4f46e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .medication-info h3 {
+            margin: 0 0 5px 0;
+            color: #374151;
+        }
+
+        .medication-info p {
+            margin: 0;
+            color: #6b7280;
+        }
+
+        .medication-actions button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .taken-btn {
+            background: #10b981;
+            color: white;
+        }
+
+        .taken-btn:hover {
+            background: #059669;
+        }
+
+        .skip-btn {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .skip-btn:hover {
+            background: #d97706;
+        }
+
+        .add-medication {
+            background: #f0f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px dashed #0ea5e9;
+            margin-bottom: 30px;
+        }
+
+        .add-medication h3 {
+            color: #0ea5e9;
+            margin-bottom: 15px;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .add-form input, .add-form select {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+
+        .add-form button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #0ea5e9;
+            color: white;
+            cursor: pointer;
+        }
+
+        .add-form button:hover {
+            background: #0284c7;
+        }
+
+        .upcoming-reminders {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .upcoming-reminders h3 {
+            color: #d97706;
+            margin-bottom: 15px;
+        }
+
+        .reminder-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .back-btn {
+            background: #e5e7eb;
+            color: #333;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+    <div class="reminder-container">
+        <h2>Medication Reminder</h2>
+
+        <div class="add-medication">
+            <h3>Add New Medication</h3>
+            <div class="add-form">
+                <input type="text" id="medName" placeholder="Medication Name">
+                <input type="time" id="medTime" placeholder="Time">
+                <select id="medFrequency">
+                    <option value="daily">Daily</option>
+                    <option value="twice">Twice Daily</option>
+                    <option value="weekly">Weekly</option>
+                </select>
+                <button onclick="addMedication()">Add</button>
+            </div>
+        </div>
+
+        <div class="medication-list" id="medicationList">
+            <!-- Medications will be loaded here -->
+        </div>
+
+        <div class="upcoming-reminders">
+            <h3>Today's Reminders</h3>
+            <div id="upcomingList">
+                <!-- Upcoming reminders will be shown here -->
+            </div>
+        </div>
+
+        <a href="http://127.0.0.1:5000/dashboard" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        let medications = JSON.parse(localStorage.getItem('medications') || '[]');
+
+        function addMedication() {
+            const name = document.getElementById('medName').value;
+            const time = document.getElementById('medTime').value;
+            const frequency = document.getElementById('medFrequency').value;
+
+            if (name && time) {
+                const med = {
+                    id: Date.now(),
+                    name: name,
+                    time: time,
+                    frequency: frequency,
+                    taken: false
+                };
+
+                medications.push(med);
+                localStorage.setItem('medications', JSON.stringify(medications));
+
+                document.getElementById('medName').value = '';
+                document.getElementById('medTime').value = '';
+
+                updateDisplay();
+                checkReminders();
+            }
+        }
+
+        function updateDisplay() {
+            const list = document.getElementById('medicationList');
+            list.innerHTML = '';
+
+            medications.forEach(med => {
+                const item = document.createElement('div');
+                item.className = 'medication-item';
+                item.innerHTML = `
+                    <div class="medication-info">
+                        <h3>${med.name}</h3>
+                        <p>${med.time} - ${med.frequency}</p>
+                    </div>
+                    <div class="medication-actions">
+                        <button class="taken-btn" onclick="markTaken(${med.id})">Taken</button>
+                        <button class="skip-btn" onclick="removeMedication(${med.id})">Remove</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function markTaken(id) {
+            const med = medications.find(m => m.id === id);
+            if (med) {
+                med.taken = true;
+                localStorage.setItem('medications', JSON.stringify(medications));
+                updateDisplay();
+            }
+        }
+
+        function removeMedication(id) {
+            medications = medications.filter(m => m.id !== id);
+            localStorage.setItem('medications', JSON.stringify(medications));
+            updateDisplay();
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            const currentTime = now.getHours() * 100 + now.getMinutes();
+
+            const upcoming = document.getElementById('upcomingList');
+            upcoming.innerHTML = '';
+
+            medications.forEach(med => {
+                if (!med.taken) {
+                    const [hours, minutes] = med.time.split(':');
+                    const medTime = parseInt(hours) * 100 + parseInt(minutes);
+
+                    if (Math.abs(currentTime - medTime) <= 30) { // Within 30 minutes
+                        const item = document.createElement('div');
+                        item.className = 'reminder-item';
+                        item.innerHTML = `
+                            <span><strong>${med.name}</strong> - ${med.time}</span>
+                            <button class="taken-btn" onclick="markTaken(${med.id})">Mark Taken</button>
+                        `;
+                        upcoming.appendChild(item);
+                    }
+                }
+            });
+        }
+
+        // Load data on page load
+        window.onload = function() {
+            updateDisplay();
+            checkReminders();
+
+            // Check reminders every minute
+            setInterval(checkReminders, 60000);
+        }
+    </script>
+</body>
+</html>

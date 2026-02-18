@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Settings - AI Health Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* TOPBAR */
+        .topbar{
+          height:64px;
+          background:linear-gradient(90deg,#2f7cf6,#6a5cff);
+          color:white;
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:0 24px;
+          box-shadow:0 2px 10px rgba(0,0,0,0.2);
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+        }
+
+        .icons a,.icons span{
+          color:white;
+          margin-left:12px;
+          font-size:18px;
+          text-decoration:none;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-top: 84px; /* Account for fixed topbar */
+        }
+
+        .settings-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #4f46e5;
+            margin-bottom: 30px;
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        .setting-group h3 {
+            margin-top: 0;
+            color: #374151;
+            font-size: 18px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .setting-item:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            font-weight: bold;
+            color: #374151;
+        }
+
+        select, input[type="checkbox"] {
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            background: #4f46e5;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            background: #4338ca;
+        }
+
+        .back-btn {
+            background: #e5e7eb;
+            color: #333;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #d1d5db;
+        }
+
+        /* Dark mode styles */
+        body.dark-mode {
+            background: #1f2937;
+            color: #f9fafb;
+        }
+
+        body.dark-mode .settings-container {
+            background: #374151;
+            color: #f9fafb;
+        }
+
+        body.dark-mode .setting-group {
+            background: #4b5563;
+            border-color: #6b7280;
+        }
+
+        body.dark-mode label {
+            color: #f9fafb;
+        }
+
+        body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
+            background: #6b7280;
+            border-color: #9ca3af;
+            color: #f9fafb;
+        }
+
+        body.dark-mode .danger-zone {
+            background: #451a1a;
+            border-color: #dc2626;
+        }
+
+        .danger-zone {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .danger-zone h3 {
+            color: #dc2626;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <h2>Settings</h2>
+
+        <div class="setting-group">
+            <h3>General</h3>
+            <div class="setting-item">
+                <label for="theme">Theme</label>
+                <select id="theme">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="language">Language</label>
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="ta">Tamil</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label for="notifications">Enable Notifications</label>
+                <input type="checkbox" id="notifications" checked>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h3>Privacy</h3>
+            <div class="setting-item">
+                <label for="dataSharing">Data Sharing</label>
+                <input type="checkbox" id="dataSharing">
+            </div>
+            <div class="setting-item">
+                <label for="analytics">Analytics</label>
+                <input type="checkbox" id="analytics" checked>
+            </div>
+        </div>
+
+        <div class="setting-group danger-zone">
+            <h3>Danger Zone</h3>
+            <p>These actions cannot be undone.</p>
+            <button class="delete-btn" onclick="deleteAccount()">Delete Account</button>
+        </div>
+
+        <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+        <a href="/dashboard" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        function saveSettings() {
+            const settings = {
+                theme: document.getElementById('theme').value,
+                language: document.getElementById('language').value,
+                notifications: document.getElementById('notifications').checked,
+                dataSharing: document.getElementById('dataSharing').checked,
+                analytics: document.getElementById('analytics').checked
+            };
+
+            // Save to localStorage for now (in a real app, send to server)
+            localStorage.setItem('userSettings', JSON.stringify(settings));
+            alert("Settings Saved");
+        }
+
+        function deleteAccount() {
+            if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+                // In a real app, make API call to delete account
+                alert("Account deletion not implemented yet");
+            }
+        }
+
+        // Load settings on page load
+        window.onload = function() {
+            const savedSettings = localStorage.getItem('userSettings');
+            if (savedSettings) {
+                const settings = JSON.parse(savedSettings);
+                document.getElementById('theme').value = settings.theme || 'light';
+                document.getElementById('language').value = settings.language || 'en';
+                document.getElementById('notifications').checked = settings.notifications !== false;
+                document.getElementById('dataSharing').checked = settings.dataSharing || false;
+                document.getElementById('analytics').checked = settings.analytics !== false;
+
+                // Apply theme
+                if (settings.theme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | AI Health Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+/* CARD */
+.card{
+  width:95%;
+  max-width:380px;
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(12px);
+  padding:30px;
+  border-radius:16px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.25);
+  animation:fade 0.6s ease;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+h2{
+  text-align:center;
+  color:#4f46e5;
+  margin-bottom:20px;
+}
+
+/* INPUT BOX */
+.input-box{
+  display:flex;
+  align-items:center;
+  margin:14px 0;
+  border:1px solid #ccc;
+  border-radius:10px;
+  overflow:hidden;
+  background:white;
+}
+
+.input-box span{
+  padding:12px;
+  background:#eef2ff;
+  font-size:18px;
+}
+
+.input-box input{
+  width:100%;
+  padding:12px;
+  border:none;
+  outline:none;
+  font-size:14px;
+}
+
+.toggle{
+  cursor:pointer;
+  padding:12px;
+  background:#eef2ff;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:12px;
+  margin-top:18px;
+  border:none;
+  border-radius:10px;
+  background:#4f46e5;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#4338ca;
+}
+
+/* LINK */
+.link{
+  text-align:center;
+  margin-top:15px;
+}
+
+.link a{
+  text-decoration:none;
+  color:#4f46e5;
+  font-weight:600;
+}
+
+/* MESSAGE */
+#msg{
+  margin-top:12px;
+  text-align:center;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>AI Health Assistant</h2>
+
+  <div class="input-box">
+    <span>👤</span>
+    <input id="u" placeholder="Username">
+  </div>
+
+  <div class="input-box">
+    <span>🔒</span>
+    <input id="p" type="password" placeholder="Password">
+    <span class="toggle" onclick="togglePass()">👁</span>
+  </div>
+
+  <button onclick="login()">Login</button>
+
+  <p id="msg"></p>
+
+  <div class="link">
+    New user? <a href="/register">Create Account</a>
+  </div>
+</div>
+
+<script>
+/* SAFE REFERENCES */
+const u = document.getElementById("u");
+const p = document.getElementById("p");
+const msg = document.getElementById("msg");
+
+/* TOGGLE PASSWORD */
+function togglePass(){
+  p.type = p.type === "password" ? "text" : "password";
+}
+
+/* LOGIN FUNCTION */
+function login(){
+  if(!u.value || !p.value){
+    msg.style.color="red";
+    msg.innerText="Enter Username & Password";
+    return;
+  }
+
+  fetch("/login",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    credentials:"include",
+    body:JSON.stringify({
+      username:u.value,
+      password:p.value
+    })
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    if(d.status==="success"){
+      msg.style.color="green";
+      msg.innerText="Login Successful!";
+      setTimeout(()=>location="/dashboard",700);
+    }else{
+      msg.style.color="red";
+      msg.innerText="Invalid Username or Password";
+    }
+  })
+  .catch(()=>{
+    msg.style.color="red";
+    msg.innerText="Server Error. Try again.";
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Meal Planner - AI Health Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* TOPBAR */
+        .topbar{
+          height:64px;
+          background:linear-gradient(90deg,#2f7cf6,#6a5cff);
+          color:white;
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:0 24px;
+          box-shadow:0 2px 10px rgba(0,0,0,0.2);
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 1000;
+        }
+
+        .icons a,.icons span{
+          color:white;
+          margin-left:12px;
+          font-size:18px;
+          text-decoration:none;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            padding-top: 84px; /* Account for fixed topbar */
+        }
+
+        .meal-container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            color: #4f46e5;
+            margin-bottom: 30px;
+        }
+
+        .meal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .meal-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .meal-card:hover {
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .meal-card h3 {
+            margin: 0 0 10px 0;
+            color: #374151;
+            font-size: 18px;
+        }
+
+        .meal-card .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .meal-card .description {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .meal-plan {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .meal-plan h3 {
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .meal-day {
+            background: #f9fafb;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .meal-day h4 {
+            margin: 0 0 8px 0;
+            color: #374151;
+        }
+
+        .meal-day p {
+            margin: 0;
+            color: #6b7280;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            background: #4f46e5;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .generate-btn:hover {
+            background: #4338ca;
+        }
+
+        .back-btn {
+            background: #e5e7eb;
+            color: #333;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #d1d5db;
+        }
+    </style>
+</head>
+<body>
+    <div class="meal-container">
+        <h2>AI Meal Planner</h2>
+
+        <div class="meal-grid">
+            <div class="meal-card" onclick="selectGoal('weight_loss')">
+                <div class="icon">⚖️</div>
+                <h3>Weight Loss</h3>
+                <div class="description">Calorie-controlled meals for healthy weight management</div>
+            </div>
+
+            <div class="meal-card" onclick="selectGoal('muscle_gain')">
+                <div class="icon">💪</div>
+                <h3>Muscle Gain</h3>
+                <div class="description">High-protein meals to support muscle building</div>
+            </div>
+
+            <div class="meal-card" onclick="selectGoal('maintenance')">
+                <div class="icon">⚖️</div>
+                <h3>Maintenance</h3>
+                <div class="description">Balanced meals to maintain current weight</div>
+            </div>
+
+            <div class="meal-card" onclick="selectGoal('healthy_eating')">
+                <div class="icon">🥗</div>
+                <h3>Healthy Eating</h3>
+                <div class="description">Nutrient-rich meals for overall wellness</div>
+            </div>
+        </div>
+
+        <button class="generate-btn" onclick="generateMealPlan()">Generate Weekly Meal Plan</button>
+
+        <div class="meal-plan" id="mealPlan" style="display: none;">
+            <h3>Your Weekly Meal Plan</h3>
+            <div id="mealPlanContent">
+                <!-- Meal plan will be generated here -->
+            </div>
+        </div>
+
+        <a href="http://127.0.0.1:5000/dashboard" class="back-btn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        let selectedGoal = 'healthy_eating';
+
+        function selectGoal(goal) {
+            selectedGoal = goal;
+            // Highlight selected card
+            document.querySelectorAll('.meal-card').forEach(card => {
+                card.style.borderColor = '#e5e7eb';
+            });
+            event.target.closest('.meal-card').style.borderColor = '#4f46e5';
+        }
+
+        function generateMealPlan() {
+            const mealPlan = document.getElementById('mealPlan');
+            const content = document.getElementById('mealPlanContent');
+
+            const plans = {
+                weight_loss: {
+                    monday: "Breakfast: Oatmeal with berries. Lunch: Grilled chicken salad. Dinner: Baked salmon with vegetables.",
+                    tuesday: "Breakfast: Greek yogurt with nuts. Lunch: Turkey wrap. Dinner: Stir-fried tofu with broccoli.",
+                    wednesday: "Breakfast: Smoothie bowl. Lunch: Quinoa bowl. Dinner: Grilled chicken with sweet potato.",
+                    thursday: "Breakfast: Avocado toast. Lunch: Lentil soup. Dinner: Baked cod with asparagus.",
+                    friday: "Breakfast: Chia pudding. Lunch: Tuna salad. Dinner: Vegetable stir-fry with lean beef.",
+                    saturday: "Breakfast: Whole grain toast. Lunch: Chickpea salad. Dinner: Grilled turkey burger.",
+                    sunday: "Breakfast: Fruit salad. Lunch: Vegetable soup. Dinner: Baked chicken with greens."
+                },
+                muscle_gain: {
+                    monday: "Breakfast: Protein pancakes. Lunch: Chicken breast with rice. Dinner: Salmon with quinoa.",
+                    tuesday: "Breakfast: Egg whites with spinach. Lunch: Tuna with sweet potato. Dinner: Beef stir-fry.",
+                    wednesday: "Breakfast: Protein shake. Lunch: Turkey with brown rice. Dinner: Grilled chicken with vegetables.",
+                    thursday: "Breakfast: Cottage cheese. Lunch: Salmon salad. Dinner: Lean beef with broccoli.",
+                    friday: "Breakfast: Greek yogurt. Lunch: Chicken wrap. Dinner: Tofu with rice.",
+                    saturday: "Breakfast: Oatmeal with protein. Lunch: Tuna steak. Dinner: Turkey with quinoa.",
+                    sunday: "Breakfast: Smoothie with protein. Lunch: Egg salad. Dinner: Grilled fish with vegetables."
+                },
+                maintenance: {
+                    monday: "Breakfast: Whole grain cereal. Lunch: Pasta with vegetables. Dinner: Grilled chicken.",
+                    tuesday: "Breakfast: Toast with avocado. Lunch: Sandwich with salad. Dinner: Fish with rice.",
+                    wednesday: "Breakfast: Yogurt with fruit. Lunch: Soup and salad. Dinner: Stir-fry vegetables.",
+                    thursday: "Breakfast: Smoothie. Lunch: Wrap with hummus. Dinner: Turkey with potatoes.",
+                    friday: "Breakfast: Pancakes. Lunch: Pizza (healthy). Dinner: Beef with vegetables.",
+                    saturday: "Breakfast: Eggs and toast. Lunch: Burger (lean). Dinner: Pasta with chicken.",
+                    sunday: "Breakfast: Fruit and nuts. Lunch: Salad bowl. Dinner: Grilled fish."
+                },
+                healthy_eating: {
+                    monday: "Breakfast: Fresh fruit salad. Lunch: Mediterranean bowl. Dinner: Vegetable curry.",
+                    tuesday: "Breakfast: Green smoothie. Lunch: Quinoa salad. Dinner: Baked vegetables.",
+                    wednesday: "Breakfast: Whole grain toast. Lunch: Lentil soup. Dinner: Grilled tofu.",
+                    friday: "Breakfast: Chia seeds. Lunch: Chickpea salad. Dinner: Vegetable stir-fry.",
+                    saturday: "Breakfast: Avocado bowl. Lunch: Sushi (vegetarian). Dinner: Sweet potato curry.",
+                    sunday: "Breakfast: Berry bowl. Lunch: Falafel wrap. Dinner: Roasted vegetables."
+                }
+            };
+
+            const plan = plans[selectedGoal];
+            content.innerHTML = '';
+
+            Object.keys(plan).forEach(day => {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'meal-day';
+                dayDiv.innerHTML = `
+                    <h4>${day.charAt(0).toUpperCase() + day.slice(1)}</h4>
+                    <p>${plan[day]}</p>
+                `;
+                content.appendChild(dayDiv);
+            });
+
+            mealPlan.style.display = 'block';
+            mealPlan.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Default selection
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.meal-card').click();
+        });
+    </script>
+</body>
+</html>
